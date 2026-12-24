@@ -10,6 +10,8 @@ Slide the metal blocks aside and get the orange one out through the gap on the r
 
 Drag with a mouse or finger. On a keyboard, focus the board with Tab, choose a block with the arrow keys, press Space to pick it up, slide it with the arrows, and press Space to drop it. `U` undoes, `R` restarts, `L` opens the levels, `M` mutes.
 
+The game is in English and Finnish. It follows the browser's language, and the button in the header switches it.
+
 ## Development
 
 Needs Node 24 or newer.

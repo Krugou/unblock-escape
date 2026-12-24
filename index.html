@@ -12,7 +12,8 @@
     <main>
       <header>
         <h1>Unblock Escape</h1>
-        <button id="mute" class="icon" aria-label="Mute sound" aria-pressed="false">
+        <button id="lang" class="icon"></button>
+        <button id="mute" class="icon" aria-label="Mute sound" data-t-label="mute" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" />
             <path class="waves" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" />
@@ -22,37 +23,37 @@
       </header>
 
       <div class="stage">
-        <canvas id="board" tabindex="0" role="application" aria-label="Puzzle board. Arrow keys choose a block, Space picks it up and drops it."></canvas>
+        <canvas id="board" tabindex="0" role="application" data-t-label="board" aria-label="Puzzle board. Arrow keys choose a block, Space picks it up and drops it."></canvas>
       </div>
 
-      <section class="panel" aria-label="Level status">
-        <button id="open-levels" class="current" title="Choose a level (L)">
+      <section class="panel" aria-label="Level status" data-t-label="status">
+        <button id="open-levels" class="current" title="Choose a level (L)" data-t-title="chooseLevel">
           <span class="number" id="level">1</span>
           <span class="about">
-            <span><span class="sr">Level, </span><span id="tier">Easy</span></span>
+            <span><span class="sr" data-t="level">Level</span> <span id="tier">Easy</span></span>
             <span id="rating"></span>
           </span>
-          <span class="go">Levels</span>
+          <span class="go" data-t="levels">Levels</span>
         </button>
         <dl>
-          <div class="main"><dt>Moves</dt><dd id="moves">0</dd></div>
-          <div><dt>Par</dt><dd id="par">0</dd></div>
-          <div><dt>Best</dt><dd id="best">–</dd></div>
+          <div class="main"><dt data-t="moves">Moves</dt><dd id="moves">0</dd></div>
+          <div><dt data-t="par">Par</dt><dd id="par">0</dd></div>
+          <div><dt data-t="best">Best</dt><dd id="best">–</dd></div>
         </dl>
         <div class="actions">
-          <button id="undo" title="Undo (U)">Undo</button>
-          <button id="restart" title="Restart level (R)">Restart</button>
+          <button id="undo" title="Undo (U)" data-t="undo" data-t-title="undoTitle">Undo</button>
+          <button id="restart" title="Restart level (R)" data-t="restart" data-t-title="restartTitle">Restart</button>
         </div>
-        <p id="hint">Drag blocks along their length. Get the orange one out through the gap on the right.</p>
+        <p id="hint" data-t="hint">Drag blocks along their length. Get the orange one out through the gap on the right.</p>
       </section>
     </main>
 
     <dialog id="levels" aria-labelledby="levels-title">
       <div class="sheet">
         <div class="sheet-head">
-          <h2 id="levels-title">Levels</h2>
+          <h2 id="levels-title" data-t="levels">Levels</h2>
           <span id="total"></span>
-          <button id="close-levels" class="icon" aria-label="Close">
+          <button id="close-levels" class="icon" aria-label="Close" data-t-label="close">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>
         </div>
@@ -66,7 +67,7 @@
         <h2 id="win-title">Escaped</h2>
         <p id="win-text"></p>
         <div class="actions">
-          <button id="replay">Replay</button>
+          <button id="replay" data-t="replay">Replay</button>
           <button id="next" class="primary">Next level</button>
         </div>
       </div>

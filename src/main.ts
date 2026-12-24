@@ -1,21 +1,22 @@
 import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow-condensed/latin-500.css';
+import '@fontsource/barlow/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
 import './style.css';
 import { Sound } from './audio.ts';
 import { Board } from './board.ts';
 import { Game, starsFor, twoStarLimit } from './game.ts';
+import { setLang, t, type Lang } from './i18n.ts';
 import { LEVELS } from './levels.ts';
 import { load, store } from './storage.ts';
 
-const TIERS = ['Easy', 'Medium', 'Hard', 'Expert', 'Master'];
-const PER_TIER = LEVELS.length / TIERS.length;
+const PER_TIER = LEVELS.length / t.tiers.length;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const levelsDialog = $<HTMLDialogElement>('levels');
 const winDialog = $<HTMLDialogElement>('win');
 const undoButton = $<HTMLButtonElement>('undo');
 const restartButton = $<HTMLButtonElement>('restart');
+const langButton = $<HTMLButtonElement>('lang');
 const muteButton = $<HTMLButtonElement>('mute');
 
 const save = load();
@@ -23,8 +24,6 @@ const sound = new Sound();
 const board = new Board($<HTMLCanvasElement>('board'), sound);
 let index = Math.max(0, LEVELS.findIndex((l) => l.layout === save.current));
 let game: Game;
-
-const plural = (n: number) => `${n} ${n === 1 ? 'move' : 'moves'}`;
 
 function starRow(count: number) {
   const row = document.createElement('span');
@@ -46,7 +45,7 @@ function persist() {
 function render() {
   const { layout, par } = LEVELS[index];
   const best = save.best[layout];
-  $('tier').textContent = TIERS[Math.floor(index / PER_TIER)];
+  $('tier').textContent = t.tiers[Math.floor(index / PER_TIER)];
   $('level').textContent = String(index + 1);
   $('moves').textContent = String(game.moves);
   $('par').textContent = String(par);
@@ -83,20 +82,32 @@ function restart() {
 function setMuted(muted: boolean) {
   save.muted = sound.muted = muted;
   muteButton.setAttribute('aria-pressed', String(muted));
-  muteButton.title = muted ? 'Turn sound on (M)' : 'Turn sound off (M)';
+  muteButton.title = muted ? t.soundOn : t.soundOff;
+}
+
+function applyLang(lang: Lang) {
+  save.lang = lang;
+  setLang(lang);
+  // The button offers the other language, in that language.
+  const [code, name, other] = lang === 'fi' ? ['EN', 'In English', 'en'] : ['FI', 'Suomeksi', 'fi'];
+  langButton.textContent = code;
+  langButton.title = name;
+  langButton.setAttribute('aria-label', name);
+  langButton.lang = other;
+  setMuted(save.muted);
 }
 
 function showLevels() {
   const list = $('level-list');
   list.replaceChildren();
   let total = 0;
-  TIERS.forEach((tier, t) => {
+  t.tiers.forEach((tier, row) => {
     const section = document.createElement('section');
     const heading = document.createElement('h3');
     heading.textContent = tier;
     const grid = document.createElement('div');
     grid.className = 'level-grid';
-    for (let i = t * PER_TIER; i < (t + 1) * PER_TIER; i++) {
+    for (let i = row * PER_TIER; i < (row + 1) * PER_TIER; i++) {
       const { layout, par } = LEVELS[i];
       const best = save.best[layout];
       const stars = best ? starsFor(best, par) : 0;
@@ -105,11 +116,11 @@ function showLevels() {
       button.className = 'level';
       button.classList.toggle('done', !!best);
       if (i === index) button.setAttribute('aria-current', 'true');
-      button.setAttribute('aria-label', `Level ${i + 1}, par ${par}, ${best ? `solved in ${best}, ${stars} of 3 stars` : 'not solved'}`);
+      button.setAttribute('aria-label', t.levelLabel(i + 1, par, best, stars));
       const number = document.createElement('b');
       number.textContent = String(i + 1);
       const status = document.createElement('small');
-      status.textContent = best ? `${best} (par ${par})` : `Par ${par}`;
+      status.textContent = best ? t.bestOf(best, par) : t.parOf(par);
       button.append(number, starRow(stars), status);
       button.onclick = () => {
         levelsDialog.close();
@@ -121,7 +132,7 @@ function showLevels() {
     section.append(heading, grid);
     list.append(section);
   });
-  $('total').textContent = `${total} of ${LEVELS.length * 3} stars`;
+  $('total').textContent = t.total(total, LEVELS.length * 3);
   levelsDialog.showModal();
   list.querySelector<HTMLElement>('[aria-current]')?.focus();
 }
@@ -141,13 +152,15 @@ board.onMove = () => {
 board.onSolved = () => {
   const { par } = LEVELS[index];
   const stars = starsFor(game.moves, par);
-  $('win-title').textContent = stars === 3 ? 'Perfect escape' : 'Escaped';
+  $('win-title').textContent = stars === 3 ? t.perfect : t.escaped;
   $('win-stars').replaceChildren(starRow(stars));
   $('win-text').textContent =
     stars === 3
-      ? `${plural(game.moves)}. No shorter solution exists.`
-      : `${plural(game.moves)}. Par is ${par}; ${stars === 2 ? 'match it for three stars' : `${twoStarLimit(par)} or fewer earns two stars`}.`;
-  $('next').textContent = index + 1 < LEVELS.length ? 'Next level' : 'All levels';
+      ? t.perfectText(game.moves)
+      : stars === 2
+        ? t.twoStarText(game.moves, par)
+        : t.oneStarText(game.moves, par, twoStarLimit(par));
+  $('next').textContent = index + 1 < LEVELS.length ? t.nextLevel : t.allLevels;
   winDialog.showModal();
   $('next').focus();
 };
@@ -168,6 +181,11 @@ $('close-levels').onclick = () => levelsDialog.close();
 levelsDialog.onclick = (e) => {
   if (e.target === levelsDialog) levelsDialog.close();
 };
+langButton.onclick = () => {
+  applyLang(save.lang === 'fi' ? 'en' : 'fi');
+  persist();
+  render();
+};
 muteButton.onclick = () => {
   setMuted(!save.muted);
   persist();
@@ -183,5 +201,5 @@ addEventListener('keydown', (e) => {
   else if (key === 'l') showLevels();
 });
 
-setMuted(save.muted);
+applyLang(save.lang);
 openLevel(index, true);

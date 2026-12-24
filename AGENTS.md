@@ -19,12 +19,14 @@ Unblock Escape is a sliding-block puzzle built with Vite, TypeScript and Canvas.
 | `src/game.ts` | One attempt: moves, undo, restart, stars |
 | `src/board.ts` | Canvas drawing, pointer and keyboard input |
 | `src/audio.ts`, `src/storage.ts` | Sounds, saved progress |
+| `src/i18n.ts` | All English and Finnish text |
 | `src/main.ts` | Connects the above to the page |
 | `scripts/verify.ts` | `npm test`: proves each level is solvable and its par is minimal |
 | `scripts/generate.ts` | `npm run generate -- <seconds>`: makes a new level set |
 
 ## Rules to keep
 
+- Put every player-facing string, including screen reader text, in `src/i18n.ts` in both languages.
 - One move is one block sliding any distance. Par, the solver and the move counter must all agree on this.
 - `puzzle.ts`, `solver.ts`, `game.ts` and `levels.ts` run directly in Node, so keep DOM code out of them and use `.ts` import extensions.
 - Progress is keyed by level layout. Regenerating levels drops players' progress on the levels it replaces.

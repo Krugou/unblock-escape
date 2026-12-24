@@ -1,6 +1,7 @@
 import type { Game } from './game.ts';
 import { EXIT_COL, EXIT_ROW, SIZE, type Block } from './puzzle.ts';
 import type { Sound } from './audio.ts';
+import { t as text } from './i18n.ts';
 
 interface Drag {
   pointer: number;
@@ -254,7 +255,7 @@ export class Board {
       } else {
         this.settle();
         this.held = { ...this.game.range(this.cursor), at: this.game.pos[this.cursor] };
-        this.onAnnounce('Picked up. Arrow keys slide it, Space drops it.');
+        this.onAnnounce(text.pickedUp);
       }
     } else if (e.key === 'Escape' && this.held) {
       this.dropHeld(false);
@@ -313,10 +314,8 @@ export class Board {
     const b = this.game.blocks[i];
     const { min, max } = this.game.range(i);
     const at = this.game.pos[i];
-    const [back, forward] = b.axis === 'h' ? ['left', 'right'] : ['up', 'down'];
-    const name = i === 0 ? 'Target block' : `${b.axis === 'h' ? 'Horizontal' : 'Vertical'} block, length ${b.len}`;
     const [row, col] = b.axis === 'h' ? [b.line, at] : [at, b.line];
-    return `${name}, row ${row + 1}, column ${col + 1}. Room: ${at - min} ${back}, ${max - at} ${forward}.`;
+    return text.block(i === 0, b.axis === 'h', b.len, row + 1, col + 1, at - min, max - at);
   }
 
   // ---- drawing --------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { browserLang, isLang, type Lang } from './i18n.ts';
 import type { Move } from './puzzle.ts';
 
 const KEY = 'unblock-escape:v1';
@@ -7,12 +8,13 @@ export interface Save {
   best: Record<string, number>;
   current: string;
   muted: boolean;
+  lang: Lang;
   /** Unfinished attempt at `current`. */
   moves: Move[];
 }
 
 export function load(): Save {
-  const save: Save = { best: {}, current: '', muted: false, moves: [] };
+  const save: Save = { best: {}, current: '', muted: false, lang: browserLang(), moves: [] };
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (raw && typeof raw === 'object') {
@@ -21,6 +23,7 @@ export function load(): Save {
       }
       if (typeof raw.current === 'string') save.current = raw.current;
       save.muted = raw.muted === true;
+      if (isLang(raw.lang)) save.lang = raw.lang;
       if (Array.isArray(raw.moves)) save.moves = raw.moves.filter((m: unknown) => m && typeof m === 'object');
     }
   } catch {
