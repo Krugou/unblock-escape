@@ -189,3 +189,24 @@ h3 { font-size: 1.1rem; margin-bottom: 6px; color: var(--dim); }
   dialog[open] { animation: rise 0.2s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 }
+
+.reset-scores {
+  display: block;
+  width: max-content;
+  min-height: 36px;
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  opacity: 0.7;
+  cursor: pointer;
+}
+
+.reset-scores:hover,
+.reset-scores:focus-visible {
+  opacity: 1;
+}

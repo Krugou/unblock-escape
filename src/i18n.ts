@@ -18,6 +18,8 @@ const en = {
   restartTitle: 'Restart level (R)',
   hint: 'Drag blocks along their length. Get the orange one out through the gap on the right.',
   close: 'Close',
+  resetScores: 'Reset scores',
+  resetConfirm: 'Reset your best results and stars on every level?',
   replay: 'Replay',
 };
 
@@ -64,6 +66,8 @@ const fi: Text = {
   restartTitle: 'Aloita taso alusta (R)',
   hint: 'Vedä palikoita niiden pituussuunnassa. Vie oranssi palikka ulos oikean reunan aukosta.',
   close: 'Sulje',
+  resetScores: 'Nollaa tulokset',
+  resetConfirm: 'Nollataanko kaikkien tasojen parhaat tulokset ja tähdet?',
   replay: 'Uudelleen',
   tiers: ['Helppo', 'Keskivaikea', 'Vaikea', 'Ekspertti', 'Mestari'],
   soundOn: 'Laita äänet päälle (M)',

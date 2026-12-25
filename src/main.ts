@@ -178,6 +178,14 @@ undoButton.onclick = () => board.undo();
 restartButton.onclick = restart;
 $('open-levels').onclick = showLevels;
 $('close-levels').onclick = () => levelsDialog.close();
+$('reset-scores').onclick = () => {
+  if (!confirm(t.resetConfirm)) return;
+  save.best = {};
+  persist();
+  render();
+  levelsDialog.close();
+  showLevels();
+};
 levelsDialog.onclick = (e) => {
   if (e.target === levelsDialog) levelsDialog.close();
 };
